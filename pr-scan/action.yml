@@ -24,26 +24,10 @@ runs:
       run: echo "Starting PR Scan..."
       shell: bash
 
-    # Checkout base branch with full history to collect first commit SHA
     - name: Checkout base branch
       uses: actions/checkout@v4
       with:
-        fetch-depth: 0
         ref: ${{ github.base_ref }}
-
-    # Collect remote URL and first commit SHA
-    - name: Collect git info
-      id: git-info
-      if: inputs.upload-results == 'true'
-      shell: bash
-      run: |
-        echo -e "\033[1;34m⭐ Collecting git information...\033"
-
-        remote_url="$(git config --get remote.origin.url)"
-        first_commit_sha="$(git rev-list --max-parents=0 HEAD | head -n 1)"
-
-        echo "remote_url=$remote_url" >> "$GITHUB_OUTPUT"
-        echo "first_commit_sha=$first_commit_sha" >> "$GITHUB_OUTPUT"
 
     - name: Create temporary directory for scan outputs
       run: mkdir -p /tmp/symbiotic_scans
@@ -58,17 +42,7 @@ runs:
       shell: bash
       run: |
         echo -e "\033[1;36m💻 Running code scan...\033[0m"
-        if [[ "${{ inputs.upload-results }}" == "true" ]]; then
-          symbiotic-cli ci code ./ \
-            --skip-output-formatting \
-            --git-remote-url "${{ steps.git-info.outputs.remote_url }}" \
-            --git-first-commit-sha "${{ steps.git-info.outputs.first_commit_sha }}" \
-            --git-latest-commit-sha "${{ github.event.pull_request.base.sha }}" \
-            --git-default-branch "${{ github.event.repository.default_branch }}" \
-            --git-current-branch "${{ github.base_ref }}" >> /tmp/symbiotic_scans/code_base_branch.json
-        else
-          symbiotic-cli ci code ./ --skip-upload-results --skip-output-formatting >> /tmp/symbiotic_scans/code_base_branch.json
-        fi
+        symbiotic-cli ci code ./ --skip-upload-results --skip-output-formatting >> /tmp/symbiotic_scans/code_base_branch.json
 
     - name: Run Infra Scan
       id: infra-scan-base-branch
@@ -79,17 +53,7 @@ runs:
       shell: bash
       run: |
         echo -e "\033[1;35m🏗️  Running infrastructure scan...\033[0m"
-        if [[ "${{ inputs.upload-results }}" == "true" ]]; then
-          symbiotic-cli ci infra ./ \
-            --skip-output-formatting \
-            --git-remote-url "${{ steps.git-info.outputs.remote_url }}" \
-            --git-first-commit-sha "${{ steps.git-info.outputs.first_commit_sha }}" \
-            --git-latest-commit-sha "${{ github.event.pull_request.base.sha }}" \
-            --git-default-branch "${{ github.event.repository.default_branch }}" \
-            --git-current-branch "${{ github.base_ref }}" >> /tmp/symbiotic_scans/infra_base_branch.json
-        else
-          symbiotic-cli ci infra ./ --skip-upload-results --skip-output-formatting >> /tmp/symbiotic_scans/infra_base_branch.json
-        fi
+        symbiotic-cli ci infra ./ --skip-upload-results --skip-output-formatting >> /tmp/symbiotic_scans/infra_base_branch.json
 
     - name: Checkout PR branch
       uses: actions/checkout@v4
@@ -105,17 +69,7 @@ runs:
       shell: bash
       run: |
         echo -e "\033[1;36m💻 Running code scan...\033[0m"
-        if [[ "${{ inputs.upload-results }}" == "true" ]]; then
-          symbiotic-cli ci code ./ \
-            --skip-output-formatting \
-            --git-remote-url "${{ steps.git-info.outputs.remote_url }}" \
-            --git-first-commit-sha "${{ steps.git-info.outputs.first_commit_sha }}" \
-            --git-latest-commit-sha "${{ github.event.pull_request.head.sha }}" \
-            --git-default-branch "${{ github.event.repository.default_branch }}" \
-            --git-current-branch "${{ github.head_ref }}" >> /tmp/symbiotic_scans/code_pr_branch.json
-        else
-          symbiotic-cli ci code ./ --skip-upload-results --skip-output-formatting >> /tmp/symbiotic_scans/code_pr_branch.json
-        fi
+        symbiotic-cli ci code ./ --skip-upload-results --skip-output-formatting >> /tmp/symbiotic_scans/code_pr_branch.json
 
     - name: Run Infra Scan
       id: infra-scan-pr-branch
@@ -126,17 +80,7 @@ runs:
       shell: bash
       run: |
         echo -e "\033[1;35m🏗️  Running infrastructure scan...\033[0m"
-        if [[ "${{ inputs.upload-results }}" == "true" ]]; then
-          symbiotic-cli ci infra ./ \
-            --skip-output-formatting \
-            --git-remote-url "${{ steps.git-info.outputs.remote_url }}" \
-            --git-first-commit-sha "${{ steps.git-info.outputs.first_commit_sha }}" \
-            --git-latest-commit-sha "${{ github.event.pull_request.head.sha }}" \
-            --git-default-branch "${{ github.event.repository.default_branch }}" \
-            --git-current-branch "${{ github.head_ref }}" >> /tmp/symbiotic_scans/infra_pr_branch.json
-        else
-          symbiotic-cli ci infra ./ --skip-upload-results --skip-output-formatting >> /tmp/symbiotic_scans/infra_pr_branch.json
-        fi
+        symbiotic-cli ci infra ./ --skip-upload-results --skip-output-formatting >> /tmp/symbiotic_scans/infra_pr_branch.json
 
     - name: Debug scan finding counts
       shell: bash
