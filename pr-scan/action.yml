@@ -55,17 +55,23 @@ runs:
       continue-on-error: true
       env:
         SYMBIOTIC_API_TOKEN: ${{ inputs.api-token }}
+        UPLOAD_RESULTS: ${{ inputs.upload-results }}
+        GIT_REMOTE_URL: ${{ steps.git-info.outputs.remote_url }}
+        GIT_FIRST_COMMIT_SHA: ${{ steps.git-info.outputs.first_commit_sha }}
+        GIT_LATEST_COMMIT_SHA: ${{ github.event.pull_request.base.sha }}
+        GIT_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        GIT_CURRENT_BRANCH: ${{ github.base_ref }}
       shell: bash
       run: |
         echo -e "\033[1;36m💻 Running code scan...\033[0m"
-        if [[ "${{ inputs.upload-results }}" == "true" ]]; then
+        if [[ "$UPLOAD_RESULTS" == "true" ]]; then
           symbiotic-cli ci code ./ \
             --skip-output-formatting \
-            --git-remote-url "${{ steps.git-info.outputs.remote_url }}" \
-            --git-first-commit-sha "${{ steps.git-info.outputs.first_commit_sha }}" \
-            --git-latest-commit-sha "${{ github.event.pull_request.base.sha }}" \
-            --git-default-branch "${{ github.event.repository.default_branch }}" \
-            --git-current-branch "${{ github.base_ref }}" >> /tmp/symbiotic_scans/code_base_branch.json
+            --git-remote-url "$GIT_REMOTE_URL" \
+            --git-first-commit-sha "$GIT_FIRST_COMMIT_SHA" \
+            --git-latest-commit-sha "$GIT_LATEST_COMMIT_SHA" \
+            --git-default-branch "$GIT_DEFAULT_BRANCH" \
+            --git-current-branch "$GIT_CURRENT_BRANCH" >> /tmp/symbiotic_scans/code_base_branch.json
         else
           symbiotic-cli ci code ./ --skip-upload-results --skip-output-formatting >> /tmp/symbiotic_scans/code_base_branch.json
         fi
@@ -76,17 +82,23 @@ runs:
       continue-on-error: true
       env:
         SYMBIOTIC_API_TOKEN: ${{ inputs.api-token }}
+        UPLOAD_RESULTS: ${{ inputs.upload-results }}
+        GIT_REMOTE_URL: ${{ steps.git-info.outputs.remote_url }}
+        GIT_FIRST_COMMIT_SHA: ${{ steps.git-info.outputs.first_commit_sha }}
+        GIT_LATEST_COMMIT_SHA: ${{ github.event.pull_request.base.sha }}
+        GIT_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        GIT_CURRENT_BRANCH: ${{ github.base_ref }}
       shell: bash
       run: |
         echo -e "\033[1;35m🏗️  Running infrastructure scan...\033[0m"
-        if [[ "${{ inputs.upload-results }}" == "true" ]]; then
+        if [[ "$UPLOAD_RESULTS" == "true" ]]; then
           symbiotic-cli ci infra ./ \
             --skip-output-formatting \
-            --git-remote-url "${{ steps.git-info.outputs.remote_url }}" \
-            --git-first-commit-sha "${{ steps.git-info.outputs.first_commit_sha }}" \
-            --git-latest-commit-sha "${{ github.event.pull_request.base.sha }}" \
-            --git-default-branch "${{ github.event.repository.default_branch }}" \
-            --git-current-branch "${{ github.base_ref }}" >> /tmp/symbiotic_scans/infra_base_branch.json
+            --git-remote-url "$GIT_REMOTE_URL" \
+            --git-first-commit-sha "$GIT_FIRST_COMMIT_SHA" \
+            --git-latest-commit-sha "$GIT_LATEST_COMMIT_SHA" \
+            --git-default-branch "$GIT_DEFAULT_BRANCH" \
+            --git-current-branch "$GIT_CURRENT_BRANCH" >> /tmp/symbiotic_scans/infra_base_branch.json
         else
           symbiotic-cli ci infra ./ --skip-upload-results --skip-output-formatting >> /tmp/symbiotic_scans/infra_base_branch.json
         fi
@@ -102,17 +114,23 @@ runs:
       continue-on-error: true
       env:
         SYMBIOTIC_API_TOKEN: ${{ inputs.api-token }}
+        UPLOAD_RESULTS: ${{ inputs.upload-results }}
+        GIT_REMOTE_URL: ${{ steps.git-info.outputs.remote_url }}
+        GIT_FIRST_COMMIT_SHA: ${{ steps.git-info.outputs.first_commit_sha }}
+        GIT_LATEST_COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
+        GIT_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        GIT_CURRENT_BRANCH: ${{ github.head_ref }}
       shell: bash
       run: |
         echo -e "\033[1;36m💻 Running code scan...\033[0m"
-        if [[ "${{ inputs.upload-results }}" == "true" ]]; then
+        if [[ "$UPLOAD_RESULTS" == "true" ]]; then
           symbiotic-cli ci code ./ \
             --skip-output-formatting \
-            --git-remote-url "${{ steps.git-info.outputs.remote_url }}" \
-            --git-first-commit-sha "${{ steps.git-info.outputs.first_commit_sha }}" \
-            --git-latest-commit-sha "${{ github.event.pull_request.head.sha }}" \
-            --git-default-branch "${{ github.event.repository.default_branch }}" \
-            --git-current-branch "${{ github.head_ref }}" >> /tmp/symbiotic_scans/code_pr_branch.json
+            --git-remote-url "$GIT_REMOTE_URL" \
+            --git-first-commit-sha "$GIT_FIRST_COMMIT_SHA" \
+            --git-latest-commit-sha "$GIT_LATEST_COMMIT_SHA" \
+            --git-default-branch "$GIT_DEFAULT_BRANCH" \
+            --git-current-branch "$GIT_CURRENT_BRANCH" >> /tmp/symbiotic_scans/code_pr_branch.json
         else
           symbiotic-cli ci code ./ --skip-upload-results --skip-output-formatting >> /tmp/symbiotic_scans/code_pr_branch.json
         fi
@@ -123,17 +141,23 @@ runs:
       continue-on-error: true
       env:
         SYMBIOTIC_API_TOKEN: ${{ inputs.api-token }}
+        UPLOAD_RESULTS: ${{ inputs.upload-results }}
+        GIT_REMOTE_URL: ${{ steps.git-info.outputs.remote_url }}
+        GIT_FIRST_COMMIT_SHA: ${{ steps.git-info.outputs.first_commit_sha }}
+        GIT_LATEST_COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
+        GIT_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        GIT_CURRENT_BRANCH: ${{ github.head_ref }}
       shell: bash
       run: |
         echo -e "\033[1;35m🏗️  Running infrastructure scan...\033[0m"
-        if [[ "${{ inputs.upload-results }}" == "true" ]]; then
+        if [[ "$UPLOAD_RESULTS" == "true" ]]; then
           symbiotic-cli ci infra ./ \
             --skip-output-formatting \
-            --git-remote-url "${{ steps.git-info.outputs.remote_url }}" \
-            --git-first-commit-sha "${{ steps.git-info.outputs.first_commit_sha }}" \
-            --git-latest-commit-sha "${{ github.event.pull_request.head.sha }}" \
-            --git-default-branch "${{ github.event.repository.default_branch }}" \
-            --git-current-branch "${{ github.head_ref }}" >> /tmp/symbiotic_scans/infra_pr_branch.json
+            --git-remote-url "$GIT_REMOTE_URL" \
+            --git-first-commit-sha "$GIT_FIRST_COMMIT_SHA" \
+            --git-latest-commit-sha "$GIT_LATEST_COMMIT_SHA" \
+            --git-default-branch "$GIT_DEFAULT_BRANCH" \
+            --git-current-branch "$GIT_CURRENT_BRANCH" >> /tmp/symbiotic_scans/infra_pr_branch.json
         else
           symbiotic-cli ci infra ./ --skip-upload-results --skip-output-formatting >> /tmp/symbiotic_scans/infra_pr_branch.json
         fi
@@ -157,9 +181,12 @@ runs:
         symbiotic-cli scan-diff --ci-formatting /tmp/symbiotic_scans/infra_base_branch.json /tmp/symbiotic_scans/infra_pr_branch.json
     
     - name: Check Results
+      env:
+        CODE_SCAN_DIFF_OUTCOME: ${{ steps.code-scan-diff.outcome }}
+        INFRA_SCAN_DIFF_OUTCOME: ${{ steps.infra-scan-diff.outcome }}
       shell: bash
       run: |
         # Check if any scan failed and exit with code 1
-        if [[ "${{ steps.code-scan-diff.outcome }}" == "failure" ]] || [[ "${{ steps.infra-scan-diff.outcome }}" == "failure" ]]; then
+        if [[ "$CODE_SCAN_DIFF_OUTCOME" == "failure" ]] || [[ "$INFRA_SCAN_DIFF_OUTCOME" == "failure" ]]; then
           exit 1
         fi
